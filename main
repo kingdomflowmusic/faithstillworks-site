@@ -1,0 +1,245 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { motion } from "framer-motion";
+
+// --- Simple in-file UI primitives (so it runs anywhere) ---
+const Container = ({ children }) => (
+  <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">{children}</div>
+);
+
+const Section = ({ id, title, kicker, children }) => (
+  <section id={id} className="py-16 sm:py-20">
+    <Container>
+      {kicker && (
+        <p className="text-xs uppercase tracking-[0.25em] text-indigo-300 mb-3">{kicker}</p>
+      )}
+      <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white/90 mb-6">{title}</h2>
+      <div className="prose prose-invert max-w-none text-white/80">{children}</div>
+    </Container>
+  </section>
+);
+
+function useCountdown(targetIso) {
+  const target = useMemo(() => new Date(targetIso).getTime(), [targetIso]);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const diff = Math.max(0, target - now);
+  const s = Math.floor(diff / 1000);
+  const days = Math.floor(s / 86400);
+  const hours = Math.floor((s % 86400) / 3600);
+  const minutes = Math.floor((s % 3600) / 60);
+  const seconds = s % 60;
+  return { days, hours, minutes, seconds, done: diff <= 0 };
+}
+
+// Simple Water Flame logo (SVG)
+const WaterFlame = ({ size = 48 }) => (
+  <svg width={size} height={size} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#2E94C0" />
+        <stop offset="100%" stopColor="#0D1B2A" />
+      </linearGradient>
+      <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#FFF6E1" />
+        <stop offset="100%" stopColor="#FFD875" />
+      </linearGradient>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+        <feMerge>
+          <feMergeNode in="coloredBlur"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+    </defs>
+    <path d="M32 6C22 18 14 27 14 37c0 10 8.5 19 18 19s18-9 18-19C50 27 42 18 32 6z" fill="url(#g1)" />
+    <g filter="url(#glow)">
+      <path d="M37 22c-3 3-6 6-6 10 0 4 3.5 7 7 7s7-3.5 7-7c0-4-2.5-7-8-10z" fill="url(#g2)" />
+    </g>
+  </svg>
+);
+
+const Pill = ({ children }) => (
+  <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-white/80 shadow-sm backdrop-blur">
+    {children}
+  </span>
+);
+
+const CTA = ({ href, children }) => (
+  <a href={href} className="inline-flex items-center justify-center rounded-2xl bg-gradient-to-r from-indigo-500 to-cyan-400 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-cyan-900/30 transition hover:shadow-indigo-900/40 hover:scale-[1.02]">
+    {children}
+  </a>
+);
+
+export default function App() {
+  // Album releases in 4 days from Oct 27, 2025 → Oct 31, 2025 12:00 AM America/New_York (UTC-04:00)
+  const releaseISO = "2025-10-31T00:00:00-04:00";
+  const { days, hours, minutes, seconds, done } = useCountdown(releaseISO);
+
+  return (
+    <div className="min-h-screen w-full bg-gradient-to-b from-[#0D1B2A] via-[#0B1320] to-[#070B14] text-white">
+      {/* Header */}
+      <header className="sticky top-0 z-50 backdrop-blur supports-[backdrop-filter]:bg-white/5">
+        <Container>
+          <div className="flex items-center justify-between py-4">
+            <div className="flex items-center gap-3">
+              <WaterFlame size={36} />
+              <div className="leading-tight">
+                <div className="font-extrabold tracking-wide">KINGDOM FLOW</div>
+                <div className="text-xs text-white/60">Faith Still Works — Album Press Site</div>
+              </div>
+            </div>
+            <nav className="hidden md:flex items-center gap-6 text-sm text-white/80">
+              <a href="#press" className="hover:text-white">Press Release</a>
+              <a href="#about" className="hover:text-white">About</a>
+              <a href="#tracks" className="hover:text-white">Tracklist</a>
+              <a href="#contact" className="hover:text-white">Contact</a>
+            </nav>
+          </div>
+        </Container>
+      </header>
+
+      {/* Hero */}
+      <section className="relative overflow-hidden pt-16 sm:pt-24 pb-14 sm:pb-20">
+        <div className="absolute inset-0 -z-10">
+          <div className="pointer-events-none absolute -top-40 left-1/2 h-[600px] w-[600px] -translate-x-1/2 rounded-full bg-cyan-500/10 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-40 right-1/3 h-[500px] w-[500px] rounded-full bg-indigo-500/10 blur-3xl" />
+        </div>
+        <Container>
+          <div className="grid items-center gap-10 lg:grid-cols-2">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+              <div className="mb-4 flex flex-wrap gap-2">
+                <Pill>
+                  <span className="h-2 w-2 rounded-full bg-green-400" /> New Album
+                </Pill>
+                <Pill>
+                  <span className="i-lucide-sparkles" /> "Faith Still Works"
+                </Pill>
+              </div>
+              <h1 className="text-4xl sm:text-5xl md:text-6xl font-black leading-tight tracking-tight">
+                Faith Still Works
+              </h1>
+              <p className="mt-4 max-w-xl text-white/80">
+                A cinematic gospel-rap & worship record from Kingdom Flow — blending soulful R&B, powerful choir moments, and arena-sized praise.
+              </p>
+
+              {/* Countdown */}
+              <div className="mt-6 flex flex-wrap items-center gap-4">
+                <div className="grid grid-flow-col gap-3 rounded-2xl border border-white/10 bg-white/5 px-5 py-3 text-center shadow-inner">
+                  {done ? (
+                    <span className="text-sm text-emerald-300">OUT NOW</span>
+                  ) : (
+                    <>
+                      <div>
+                        <div className="text-3xl font-extrabold tabular-nums">{days}</div>
+                        <div className="text-[10px] uppercase tracking-wide text-white/60">Days</div>
+                      </div>
+                      <div>
+                        <div className="text-3xl font-extrabold tabular-nums">{hours}</div>
+                        <div className="text-[10px] uppercase tracking-wide text-white/60">Hours</div>
+                      </div>
+                      <div>
+                        <div className="text-3xl font-extrabold tabular-nums">{minutes}</div>
+                        <div className="text-[10px] uppercase tracking-wide text-white/60">Min</div>
+                      </div>
+                      <div>
+                        <div className="text-3xl font-extrabold tabular-nums">{seconds}</div>
+                        <div className="text-[10px] uppercase tracking-wide text-white/60">Sec</div>
+                      </div>
+                    </>
+                  )}
+                </div>
+                <CTA href="#press">Read Press Release</CTA>
+                <a href="#contact" className="text-sm text-white/70 underline-offset-4 hover:underline">Media/Booking</a>
+              </div>
+
+              <div className="mt-6 text-xs text-white/60">Release date: <span className="font-semibold text-white">October 31, 2025</span> (America/New_York)</div>
+            </motion.div>
+
+            <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.1 }} className="flex justify-center lg:justify-end">
+              <div className="relative">
+                <div className="absolute -inset-2 -z-10 rounded-3xl bg-gradient-to-tr from-cyan-400/20 to-indigo-500/20 blur-xl" />
+                <div className="rounded-3xl border border-white/10 bg-[#0E1526]/80 p-8 shadow-2xl">
+                  <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#0B1222]">
+                    <WaterFlame size={40} />
+                  </div>
+                  <h3 className="text-center text-xl font-semibold">Album: Faith Still Works</h3>
+                  <p className="mt-2 text-center text-sm text-white/70">Kingdom Flow</p>
+                  <div className="mt-6 grid grid-cols-3 gap-3 text-center text-xs text-white/70">
+                    <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+                      <div className="text-white font-semibold">6+</div>
+                      <div>Anthems</div>
+                    </div>
+                    <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+                      <div className="text-white font-semibold">Arena</div>
+                      <div>Worship</div>
+                    </div>
+                    <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+                      <div className="text-white font-semibold">Gospel</div>
+                      <div>Choir</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </Container>
+      </section>
+
+      {/* Press Release */}
+      <Section id="press" title="Press Release" kicker="For Immediate Release">
+        <p><strong>Matthews, NC — October 31, 2025:</strong> <em>Kingdom Flow</em>, the modern gospel-rap and neo-soul collective led by <em>Lead Female Vocal (Nia Monroe)</em>, announces the release of their debut album, <strong>Faith Still Works</strong>. The project unites soulful R&B textures, arena-sized worship, and the power of the <em>Soulful Gospel Choir</em>, delivering anthems of perseverance, revival, and surrender.</p>
+        <p>From the thunderous praise of <em>“Heaven in Motion”</em> and <em>“All for Your Glory”</em> to the cinematic declaration <em>“No Other Name (But Yours)”</em> and the intimate closer <em>“Still Here”</em>, the album is a living testimony: even after the fire and the storm — <strong>faith still works</strong>.</p>
+        <blockquote>
+          <p><strong>“We wanted to make worship feel alive and present — like Heaven meeting the street,”</strong> says Lead Female Vocal (Nia Monroe). <strong>“These songs sound like our story: grace that moves, love that lifts, and hope that doesn’t quit.”</strong></p>
+        </blockquote>
+        <p>Built on warm Rhodes keys, live drums, and soaring choirs, <em>Faith Still Works</em> blends contemporary worship with gospel energy and honest, reflective <em>Male Rap Vocal</em> verses. It’s church and concert at once — a movement of sound and spirit.</p>
+        <p className="mt-6 text-sm text-white/70">Streaming everywhere on October 31, 2025. For interviews, media, or booking: <a className="underline" href="#contact">see contact below</a>.</p>
+      </Section>
+
+      {/* About */}
+      <Section id="about" title="About Kingdom Flow" kicker="Artist Bio">
+        <p><strong>Kingdom Flow</strong> is a faith-driven music collective redefining modern worship. Fronted by <em>Lead Female Vocal (Nia Monroe)</em> — a mixed‑race neo‑soul vocalist with short curls and hazel eyes — the group blends gospel-rap testimony, R&B warmth, and the power of a <em>Soulful Gospel Choir</em>. Their sound pairs 808 grooves and Rhodes pianos with live brass, guitars, and strings — a cinematic blend designed for both heart and arena.</p>
+        <p>Mission: to make faith feel alive again — to remind listeners that hope has a sound, grace has a groove, and <em>Faith Still Works</em>.</p>
+      </Section>
+
+      {/* Tracklist */}
+      <Section id="tracks" title="Tracklist" kicker="Album Highlights">
+        <ul>
+          <li><strong>Kingdom Come Alive</strong> — epic revival anthem</li>
+          <li><strong>All for Your Glory</strong> — high‑energy praise with driving drums</li>
+          <li><strong>Heaven in Motion</strong> — fast, rhythm-forward worship banger</li>
+          <li><strong>No Other Name (But Yours)</strong> — cinematic declaration, key‑change finale</li>
+          <li><strong>Fire Fall Again</strong> — revival cry with call & response</li>
+          <li><strong>Still Here</strong> — intimate testimony ballad (album closer)</li>
+        </ul>
+      </Section>
+
+      {/* Contact */}
+      <Section id="contact" title="Press & Booking" kicker="Media">
+        <p>
+          <strong>Email:</strong> <a href="mailto:press@kingdomflowmusic.com">press@kingdomflowmusic.com</a><br/>
+          <strong>Website:</strong> <a href="#">www.kingdomflowmusic.com</a>
+        </p>
+        <p className="text-sm text-white/70">Brand assets (logo, photos, cover art) available upon request. Social links and EPK can be provided to media partners.</p>
+      </Section>
+
+      {/* Footer */}
+      <footer className="border-t border-white/10 py-10 text-center text-xs text-white/60">
+        <Container>
+          <div className="flex flex-col items-center gap-3">
+            <WaterFlame size={28} />
+            <div>© {new Date().getFullYear()} Kingdom Flow. All rights reserved.</div>
+            <div className="flex gap-4">
+              <a href="#press" className="hover:text-white">Press</a>
+              <a href="#about" className="hover:text-white">About</a>
+              <a href="#contact" className="hover:text-white">Contact</a>
+            </div>
+          </div>
+        </Container>
+      </footer>
+    </div>
+  );
+}
